@@ -13,6 +13,7 @@ import model.Parcel;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,8 +47,35 @@ public final class DataLoader {
      *                                    fields, or holds invalid parcel data
      */
     public static List<Parcel> loadParcels(String filePath) throws IOException, InvalidParcelDataException {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        List<Parcel> parcels = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath, StandardCharsets.UTF_8))) {
+            String line;
+            int lineNumber = 0;
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+                line = line.trim();
+                if (isIgnorable(line)) {
+                    continue;
+                }
+                String[] fields = line.split(",", -1);
+                if (fields.length != 6) {
+                    throw new InvalidParcelDataException("Line " + lineNumber
+                            + ": expected 6 fields but found " + fields.length);
+                }
+                try {
+                    parcels.add(new Parcel(fields[0].trim(),
+                            Double.parseDouble(fields[1].trim()),
+                            Double.parseDouble(fields[2].trim()),
+                            Double.parseDouble(fields[3].trim()),
+                            Double.parseDouble(fields[4].trim()),
+                            Integer.parseInt(fields[5].trim())));
+                } catch (NumberFormatException e) {
+                    throw new InvalidParcelDataException("Line " + lineNumber
+                            + ": a numeric field is not a valid number");
+                }
+            }
+        }
+        return parcels;
     }
 
     /**
@@ -60,7 +88,35 @@ public final class DataLoader {
      *                     three fields
      */
     public static List<Customer> loadCustomers(String filePath) throws IOException {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        List<Customer> customers = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath, StandardCharsets.UTF_8))) {
+            String line;
+            int lineNumber = 0;
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+                line = line.trim();
+                if (isIgnorable(line)) {
+                    continue;
+                }
+                String[] fields = line.split(",", -1);
+                if (fields.length != 3) {
+                    throw new IOException("Line " + lineNumber
+                            + ": expected 3 fields but found " + fields.length);
+                }
+                try {
+                    customers.add(new Customer(Integer.parseInt(fields[0].trim()),
+                            fields[1].trim(), fields[2].trim()));
+                } catch (IllegalArgumentException e) {
+                    // covers both a non-numeric sequence number and invalid customer data
+                    throw new IOException("Line " + lineNumber + ": invalid customer data");
+                }
+            }
+        }
+        return customers;
+    }
+
+    /** A blank line or a comment line (starting with '#') carries no data. */
+    private static boolean isIgnorable(String trimmedLine) {
+        return trimmedLine.isEmpty() || trimmedLine.startsWith("#");
     }
 }
