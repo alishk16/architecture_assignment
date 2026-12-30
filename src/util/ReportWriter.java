@@ -50,6 +50,54 @@ public final class ReportWriter {
      * @throws IOException if the file cannot be written
      */
     public static void writeReport(String filePath, ParcelMap parcelMap) throws IOException {
-        // TODO: implement this method as described in the Javadoc above.
+        Worker feeCalculator = new Worker("Report Writer");
+        List<Parcel> allParcels = parcelMap.getAllParcels();
+
+        try (PrintWriter writer = new PrintWriter(
+                new OutputStreamWriter(new FileOutputStream(filePath), StandardCharsets.UTF_8))) {
+
+            writer.println("=== END OF DAY REPORT ===");
+            writer.println();
+
+            writer.println("COLLECTED PARCELS:");
+            int collectedCount = 0;
+            double totalFees = 0.0;
+            for (Parcel parcel : allParcels) {
+                if (parcel.isCollected()) {
+                    double fee = feeCalculator.calculateFee(parcel);
+                    writer.println("  " + parcel.getId() + " - fee £" + fee);
+                    collectedCount++;
+                    totalFees += fee;
+                }
+            }
+            if (collectedCount == 0) {
+                writer.println("  (none)");
+            }
+            writer.println();
+
+            writer.println("UNCOLLECTED PARCELS:");
+            int uncollectedCount = 0;
+            for (Parcel parcel : allParcels) {
+                if (!parcel.isCollected()) {
+                    writer.println("  " + parcel.getId()
+                            + " - weight " + parcel.getWeight()
+                            + ", dimensions " + parcel.getLength() + " x "
+                            + parcel.getWidth() + " x " + parcel.getHeight()
+                            + ", " + parcel.getDaysInDepot() + " days in depot");
+                    uncollectedCount++;
+                }
+            }
+            if (uncollectedCount == 0) {
+                writer.println("  (none)");
+            }
+            writer.println();
+
+            double roundedTotal = Math.round(totalFees * 100.0) / 100.0;
+            writer.println("SUMMARY:");
+            writer.println("Total parcels: " + allParcels.size());
+            writer.println("Collected: " + collectedCount);
+            writer.println("Uncollected: " + uncollectedCount);
+            writer.println("Total fees collected: £" + roundedTotal);
+        }
     }
 }
