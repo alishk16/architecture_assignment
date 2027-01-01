@@ -10,6 +10,7 @@ import model.Customer;
 import model.CustomerQueue;
 
 import javax.swing.*;
+import javax.swing.border.TitledBorder;
 import java.awt.*;
 import java.util.List;
 
@@ -18,14 +19,21 @@ public class CustomerQueuePanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
+    private static final String TITLE = "Customer queue";
+
     private final DefaultListModel<String> listModel = new DefaultListModel<>();
     private final JList<String> queueList = new JList<>(listModel);
+    private final TitledBorder titledBorder = BorderFactory.createTitledBorder(TITLE);
 
     /**
      * Creates the panel that lists the customers waiting in the queue.
      */
     public CustomerQueuePanel() {
-        // TODO: implement this constructor as described in the Javadoc above.
+        setLayout(new BorderLayout());
+        setBorder(titledBorder);
+        queueList.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        add(new JScrollPane(queueList), BorderLayout.CENTER);
+        setPreferredSize(new Dimension(400, 320));
     }
 
     /**
@@ -35,6 +43,14 @@ public class CustomerQueuePanel extends JPanel {
      * @param customerQueue the queue to display
      */
     public void refresh(CustomerQueue customerQueue) {
-        // TODO: implement this method as described in the Javadoc above.
+        listModel.clear();
+        List<Customer> waiting = customerQueue.getQueueSnapshot();
+        for (Customer customer : waiting) {
+            listModel.addElement("#" + customer.getSequenceNumber()
+                    + "  " + customer.getName()
+                    + "  wants  " + customer.getParcelId());
+        }
+        titledBorder.setTitle(TITLE + " (" + waiting.size() + " waiting)");
+        repaint();
     }
 }

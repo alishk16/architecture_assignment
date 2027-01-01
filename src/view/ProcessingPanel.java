@@ -10,6 +10,7 @@ import model.ProcessingResult;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.Locale;
 
 /** Displays details of the parcel most recently processed by the worker. */
 public class ProcessingPanel extends JPanel {
@@ -23,7 +24,14 @@ public class ProcessingPanel extends JPanel {
      * processing of a customer.
      */
     public ProcessingPanel() {
-        // TODO: implement this constructor as described in the Javadoc above.
+        setLayout(new BorderLayout());
+        setBorder(BorderFactory.createTitledBorder("Current processing"));
+        detailsArea.setEditable(false);
+        detailsArea.setLineWrap(true);
+        detailsArea.setWrapStyleWord(true);
+        detailsArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+        detailsArea.setText("No customer processed yet.");
+        add(new JScrollPane(detailsArea), BorderLayout.CENTER);
     }
 
     /**
@@ -34,6 +42,15 @@ public class ProcessingPanel extends JPanel {
      * @param result the result to show (may be null)
      */
     public void showResult(ProcessingResult result) {
-        // TODO: implement this method as described in the Javadoc above.
+        if (result == null) {
+            detailsArea.setText("");
+        } else if (result.isSuccess()) {
+            detailsArea.setText("Customer: " + result.getCustomer().getName()
+                    + "\nParcel:   " + result.getParcel().getId()
+                    + "\nFee:      \u00A3" + String.format(Locale.ROOT, "%.2f", result.getFee()));
+        } else {
+            detailsArea.setText("Could not process customer:\n" + result.getMessage());
+        }
+        detailsArea.setCaretPosition(0);
     }
 }
