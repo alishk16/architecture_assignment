@@ -24,6 +24,7 @@ public class DepotManagerFrame extends JFrame implements DepotController.DepotLi
     private final ParcelListPanel parcelListPanel = new ParcelListPanel();
     private final CustomerQueuePanel customerQueuePanel = new CustomerQueuePanel();
     private final ProcessingPanel processingPanel = new ProcessingPanel();
+    private ControlPanel controlPanel;
 
     /**
      * Creates the main window: registers itself with the controller as a
@@ -33,7 +34,33 @@ public class DepotManagerFrame extends JFrame implements DepotController.DepotLi
      * @param controller the application's controller
      */
     public DepotManagerFrame(DepotController controller) {
-        // TODO: implement this constructor as described in the Javadoc above.
+        super("Depot Manager");
+        this.controller = controller;
+        this.controlPanel = new ControlPanel(controller, processingPanel);
+
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout(8, 8));
+        ((JComponent) getContentPane()).setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+
+        JPanel lists = new JPanel(new GridLayout(1, 2, 8, 8));
+        lists.add(parcelListPanel);
+        lists.add(customerQueuePanel);
+
+        JPanel bottom = new JPanel(new BorderLayout(8, 8));
+        bottom.add(processingPanel, BorderLayout.CENTER);
+        bottom.add(controlPanel, BorderLayout.SOUTH);
+
+        add(lists, BorderLayout.CENTER);
+        add(bottom, BorderLayout.SOUTH);
+
+        // Observer pattern: ask to be told whenever the model changes
+        controller.addListener(this);
+
+        // show the initial state of the model
+        onDepotUpdated();
+
+        pack();
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -42,6 +69,7 @@ public class DepotManagerFrame extends JFrame implements DepotController.DepotLi
      */
     @Override
     public void onDepotUpdated() {
-        // TODO: implement this method as described in the Javadoc above.
+        parcelListPanel.refresh(controller.getParcelMap());
+        customerQueuePanel.refresh(controller.getCustomerQueue());
     }
 }

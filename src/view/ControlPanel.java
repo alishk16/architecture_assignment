@@ -13,11 +13,15 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
 
 /** Holds the buttons the user interacts with to drive the simulation. */
 public class ControlPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
+
+    private static final String REPORT_FILE = "end_of_day_report.txt";
+    private static final String LOG_FILE = "depot_log.txt";
 
     private final JButton processNextButton = new JButton("Process Next Customer");
     private final JButton endDayButton = new JButton("End Day");
@@ -34,7 +38,34 @@ public class ControlPanel extends JPanel {
      * @param controller      the controller that performs the actions
      * @param processingPanel the panel in which to show each processing result
      */
-    public ControlPanel(DepotController controller, ProcessingPanel processingPanel) {
-        // TODO: implement this constructor as described in the Javadoc above.
+    public ControlPanel(final DepotController controller, final ProcessingPanel processingPanel) {
+        setLayout(new FlowLayout(FlowLayout.CENTER, 12, 8));
+        add(processNextButton);
+        add(endDayButton);
+
+        processNextButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                ProcessingResult result = controller.processNextCustomer();
+                processingPanel.showResult(result);
+            }
+        });
+
+        endDayButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                try {
+                    controller.endDay(REPORT_FILE, LOG_FILE);
+                    JOptionPane.showMessageDialog(ControlPanel.this,
+                            "Day ended.\nReport saved to " + REPORT_FILE
+                                    + "\nLog saved to " + LOG_FILE,
+                            "End of day", JOptionPane.INFORMATION_MESSAGE);
+                } catch (IOException e) {
+                    JOptionPane.showMessageDialog(ControlPanel.this,
+                            "Could not write the end-of-day files:\n" + e.getMessage(),
+                            "End of day failed", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
     }
 }
